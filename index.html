@@ -1,0 +1,648 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05091d">
+
+<title>Internal Mark Calculator</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at top left, #29105d, transparent 35%),
+        radial-gradient(ellipse at top right, #071d52, transparent 35%),
+        #030719;
+    font-family: Arial, sans-serif;
+    color: white;
+    display: flex;
+    justify-content: center;
+    overflow-x: hidden;
+}
+
+.app {
+    width: 100%;
+    max-width: 450px;
+    min-height: 100vh;
+    padding: 25px 16px;
+    position: relative;
+}
+
+/* HEADER */
+
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.cap {
+    font-size: 52px;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 0 15px #168dff);
+}
+
+.header h1 {
+    font-size: clamp(29px, 8vw, 38px);
+    font-weight: 900;
+    line-height: 1.15;
+}
+
+.header h1 span {
+    background: linear-gradient(90deg,#a855f7,#22d3ee);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.header p {
+    color: #cbd5e1;
+    font-size: 13px;
+    margin-top: 13px;
+}
+
+/* INPUT CARDS */
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.field {
+    min-width: 0;
+    padding: 12px 10px;
+    border-radius: 23px;
+    background: linear-gradient(145deg,#111b3c,#07142e);
+    border: 2px solid #263d80;
+    box-shadow: 0 0 12px rgba(40,100,255,.25);
+    cursor: pointer;
+    transition: .2s;
+}
+
+.field.active {
+    border-color: #00cfff;
+    box-shadow: 0 0 12px #00bfff,
+                0 0 22px rgba(0,150,255,.3);
+}
+
+.field:nth-child(1) { border-left-color:#ed29b9; }
+.field:nth-child(2) { border-left-color:#a020ff; }
+.field:nth-child(3) { border-left-color:#ffcf32; }
+.field:nth-child(4) { border-left-color:#20e9a0; }
+
+.field-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 58px;
+    min-width: 0;
+}
+
+.field-icon {
+    font-size: 30px;
+    flex-shrink: 0;
+}
+
+.field-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.field-info h3 {
+    font-size: clamp(12px,3.5vw,16px);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.field-info p {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 5px;
+    white-space: nowrap;
+}
+
+.field-value {
+    width: 100%;
+    height: 52px;
+    border-radius: 16px;
+    background: #101a36;
+    border: 2px solid #283d70;
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 27px;
+    font-weight: bold;
+}
+
+/* NUMBER PAD */
+
+.keypad-box {
+    padding: 13px;
+    border-radius: 30px;
+    background: rgba(8,18,43,.9);
+    border: 2px solid #197aff;
+    box-shadow: 0 0 12px #00bfff,
+                0 0 22px rgba(125,0,255,.3);
+}
+
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 10px;
+}
+
+.key {
+    height: 62px;
+    border-radius: 40px;
+    border: 2px solid #42558c;
+    background: linear-gradient(145deg,#26395f,#111c3a);
+    color: white;
+    font-size: 25px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.key:active {
+    transform: scale(.94);
+}
+
+.delete {
+    background: linear-gradient(135deg,#f52d64,#a90048);
+    border-color: #ff2865;
+}
+
+.clear {
+    background: linear-gradient(135deg,#c026d3,#3125d9);
+    border-color: #a855f7;
+}
+
+.zero {
+    grid-column: span 2;
+}
+
+/* BACK AND NEXT */
+
+.navigation {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.navigation button {
+    height: 55px;
+    border: 1px solid #397bff;
+    border-radius: 30px;
+    background: linear-gradient(120deg,#702bdb,#075be9);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.navigation button:active {
+    transform: scale(.96);
+}
+
+/* CALCULATE BUTTON */
+
+.calculate {
+    width: 95%;
+    margin: 20px auto 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    height: 72px;
+    border: 2px solid #24caff;
+    border-radius: 45px;
+    background: linear-gradient(100deg,#a52bff,#3156ff,#00c7ed);
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    box-shadow: 0 0 15px #327bff;
+    cursor: pointer;
+}
+
+.calculate:active {
+    transform: scale(.97);
+}
+
+/* RESULT */
+
+.result {
+    display: none;
+    margin-top: 23px;
+    padding: 24px 12px;
+    border-radius: 25px;
+    text-align: center;
+    background: linear-gradient(120deg,#1a1741,#063b48);
+    border: 2px solid #31eac2;
+    box-shadow: 0 0 15px #00e6ce;
+}
+
+.result small {
+    color: #a5f3fc;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.result h2 {
+    font-size: 46px;
+    margin: 12px 0;
+    background: linear-gradient(90deg,#b4ff5c,#00e6a0);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.result p {
+    color: #d1fae5;
+    font-size: 14px;
+}
+
+/* MESSAGE */
+
+.message {
+    text-align: center;
+    color: #ff6b8a;
+    font-size: 13px;
+    margin-top: 12px;
+    min-height: 18px;
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #b8c4df;
+    font-size: 13px;
+    font-style: italic;
+}
+
+.footer span {
+    display: block;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+/* MOBILE ONLY */
+
+@media (min-width:600px) {
+    body {
+        background: #030719;
+    }
+
+    .app {
+        display: none;
+    }
+
+    body::after {
+        content: "PLEASE OPEN THIS APP ON MOBILE";
+        position: fixed;
+        top: 50%;
+        color: white;
+        font-weight: bold;
+        font-size: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+
+    <div class="header">
+        <div class="cap">🎓</div>
+
+        <h1>
+            Internal Mark<br>
+            <span>Calculator</span>
+        </h1>
+
+        <p>Enter your marks to get final F mark</p>
+    </div>
+
+    <!-- INPUT CARDS -->
+
+    <div class="fields">
+
+        <div class="field active" onclick="selectField(0)">
+            <div class="field-top">
+                <div class="field-icon">📕</div>
+                <div class="field-info">
+                    <h3>CIA 1</h3>
+                    <p>(Out of 100)</p>
+                </div>
+            </div>
+            <div class="field-value" id="value0">0</div>
+        </div>
+
+        <div class="field" onclick="selectField(1)">
+            <div class="field-top">
+                <div class="field-icon">📘</div>
+                <div class="field-info">
+                    <h3>CIA 2</h3>
+                    <p>(Out of 100)</p>
+                </div>
+            </div>
+            <div class="field-value" id="value1">0</div>
+        </div>
+
+        <div class="field" onclick="selectField(2)">
+            <div class="field-top">
+                <div class="field-icon">📋</div>
+                <div class="field-info">
+                    <h3>Assignment 1</h3>
+                    <p>(Out of 100)</p>
+                </div>
+            </div>
+            <div class="field-value" id="value2">0</div>
+        </div>
+
+        <div class="field" onclick="selectField(3)">
+            <div class="field-top">
+                <div class="field-icon">📋</div>
+                <div class="field-info">
+                    <h3>Assignment 2</h3>
+                    <p>(Out of 100)</p>
+                </div>
+            </div>
+            <div class="field-value" id="value3">0</div>
+        </div>
+
+    </div>
+
+    <!-- NUMBER PAD -->
+
+    <div class="keypad-box">
+
+        <div class="keypad">
+
+            <button class="key" onclick="press('1')">1</button>
+            <button class="key" onclick="press('2')">2</button>
+            <button class="key" onclick="press('3')">3</button>
+            <button class="key delete" onclick="deleteLast()">⌫</button>
+
+            <button class="key" onclick="press('4')">4</button>
+            <button class="key" onclick="press('5')">5</button>
+            <button class="key" onclick="press('6')">6</button>
+            <button class="key clear" onclick="clearField()">C</button>
+
+            <button class="key" onclick="press('7')">7</button>
+            <button class="key" onclick="press('8')">8</button>
+            <button class="key" onclick="press('9')">9</button>
+            <button class="key" onclick="previousField()">←</button>
+
+            <button class="key zero" onclick="press('0')">0</button>
+            <button class="key" onclick="press('.')">.</button>
+            <button class="key" onclick="nextField()">→</button>
+
+        </div>
+
+    </div>
+
+    <!-- BACK AND NEXT BUTTONS -->
+
+    <div class="navigation">
+        <button onclick="previousField()">← BACK</button>
+        <button onclick="nextField()">NEXT →</button>
+    </div>
+
+    <!-- CALCULATE -->
+
+    <button class="calculate" onclick="calculate()">
+        ▦ Calculate F <span>›</span>
+    </button>
+
+    <div class="message" id="message"></div>
+
+    <!-- FINAL RESULT -->
+
+    <div class="result" id="result">
+
+        <small>🏆 FINAL INTERNAL MARK (F)</small>
+
+        <h2 id="finalMark">0.00</h2>
+
+        <p>OUT OF 40</p>
+
+    </div>
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+        <span>🏆</span>
+        Aim Higher... Score Better...
+    </div>
+
+</div>
+
+<script>
+
+let marks = ["","","",""];
+
+let current = 0;
+
+// SELECT FIELD
+
+function selectField(index) {
+
+    current = index;
+
+    updateUI();
+    hideResult();
+    clearMessage();
+}
+
+// UPDATE DISPLAY
+
+function updateUI() {
+
+    for (let i = 0; i < 4; i++) {
+
+        document.getElementById("value" + i).textContent =
+            marks[i] === "" ? "0" : marks[i];
+
+        document.querySelectorAll(".field")[i]
+            .classList.toggle("active", i === current);
+
+    }
+}
+
+// NUMBER PAD
+
+function press(number) {
+
+    let value = marks[current];
+
+    if (number === ".") {
+
+        if (value.includes(".")) return;
+
+        value = value === "" ? "0." : value + ".";
+
+    } else {
+
+        if (value.includes(".") &&
+            value.split(".")[1].length >= 2) return;
+
+        value += number;
+    }
+
+    if (Number(value) > 100) {
+
+        showMessage("Maximum mark is 100");
+        return;
+    }
+
+    if (value.length > 6) return;
+
+    marks[current] = value;
+
+    updateUI();
+    hideResult();
+    clearMessage();
+}
+
+// DELETE LAST DIGIT
+
+function deleteLast() {
+
+    marks[current] = marks[current].slice(0,-1);
+
+    updateUI();
+    hideResult();
+    clearMessage();
+}
+
+// CLEAR CURRENT INPUT
+
+function clearField() {
+
+    marks[current] = "";
+
+    updateUI();
+    hideResult();
+    clearMessage();
+}
+
+// NEXT FIELD
+
+function nextField() {
+
+    if (current < 3) {
+
+        current++;
+
+        updateUI();
+        hideResult();
+        clearMessage();
+
+    } else {
+
+        showMessage("All marks entered! Calculate F.");
+    }
+}
+
+// PREVIOUS FIELD
+
+function previousField() {
+
+    if (current > 0) {
+
+        current--;
+
+        updateUI();
+        hideResult();
+        clearMessage();
+    }
+}
+
+// CALCULATE F
+
+function calculate() {
+
+    if (marks.some(mark => mark.trim() === "")) {
+
+        showMessage("Please enter all four marks!");
+        return;
+    }
+
+    let n = marks.map(Number);
+
+    if (n.some(mark =>
+        !Number.isFinite(mark) || mark < 0 || mark > 100
+    )) {
+
+        showMessage("Enter valid marks between 0 and 100");
+        return;
+    }
+
+    let A = n[0] + n[1];
+
+    let B = n[2] + n[3];
+
+    let C = A / 200 * 60;
+
+    let D = B / 200 * 40;
+
+    let E = C + D;
+
+    let F = E * 40 / 100;
+
+    document.getElementById("finalMark").textContent =
+        F.toFixed(2);
+
+    document.getElementById("result").style.display =
+        "block";
+
+    clearMessage();
+
+    document.getElementById("result").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+// HIDE RESULT
+
+function hideResult() {
+
+    document.getElementById("result").style.display =
+        "none";
+}
+
+// MESSAGES
+
+function showMessage(message) {
+
+    document.getElementById("message").textContent =
+        message;
+}
+
+function clearMessage() {
+
+    document.getElementById("message").textContent = "";
+}
+
+updateUI();
+
+</script>
+
+</body>
+</html>
