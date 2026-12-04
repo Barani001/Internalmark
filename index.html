@@ -713,7 +713,7 @@ async function calculate() {
         };
 
         await calculationsRef.push(record);
-        showMessage("Calculation saved successfully!");
+        showMessage("Internal Mark Calculated successfully!");
     } catch (error) {
         console.error("Firebase save failed:", error);
         showMessage("Mark calculated, but saving failed. Check Firebase setup.");
