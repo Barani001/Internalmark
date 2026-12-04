@@ -334,7 +334,7 @@ body {
             <span>Calculator</span>
         </h1>
 
-        <p>Enter your marks to get final F mark</p>
+        <p>Enter your marks to get final Internal mark</p>
     </div>
 
     <!-- INPUT CARDS -->
@@ -647,7 +647,7 @@ async function calculate() {
 
     const consent = document.getElementById("dataConsent");
     if (!consent.checked) {
-        showMessage("Please agree to the data collection notice first.");
+        showMessage("Please agree that all marks are true");
         consent.focus();
         return;
     }
