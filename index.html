@@ -291,7 +291,6 @@ async function calculateInternal(){
   clearInternalMessage();
 
   // Calculation works locally. Saving is attempted only after explicit consent.
-  const consent=document.getElementById("dataConsent");
   if(!consent.checked){
     showInternalMessage("Calculated successfully");
     document.getElementById("internalResult").scrollIntoView({behavior:"smooth",block:"center"});
