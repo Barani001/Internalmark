@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -72,6 +73,7 @@ body{min-height:100vh;background:radial-gradient(ellipse at top left,#29105d,tra
     <div class="home-options">
       <button class="option" onclick="openInternal()"><span class="emoji">📘</span><span>1) Internal Mark<small>Out Of 40</small></span></button>
       <button class="option" onclick="openExternal()"><span class="emoji">🧮</span><span>2) External Mark<small>Out Of 60</small></span></button>
+      <button class="option" onclick="openRequired()"><span class="emoji">🎯</span><span>3) Required Marks in Theory<small>Calculate Required External Mark</small></span></button>
     </div>
     <div class="footer"><span>🏆</span>Aim Higher... Score Better...</div>
   </section>
@@ -116,9 +118,39 @@ body{min-height:100vh;background:radial-gradient(ellipse at top left,#29105d,tra
       <div class="field-top"><div class="field-icon">📝</div><div class="field-info"><h3>Given Mark</h3><p>(Maximum 100)</p></div></div>
       <input class="external-input" id="externalInput" type="number" min="0" max="100" step="0.01" placeholder="0 - 100" inputmode="decimal">
     </div>
-        <button class="calculate" onclick="calculateExternal()">▦ Calculate External <span>›</span></button>
+    <button class="calculate" onclick="calculateExternal()">▦ Calculate External <span>›</span></button>
     <div class="message" id="externalMessage"></div>
     <div class="result" id="externalResult"><small>🏆 EXTERNAL RESULT</small><h2 id="externalOutput">0.00</h2><p>OUT OF 60</p></div>
+    <div class="footer"><span>🏆</span>Aim Higher... Score Better...</div>
+  </section>
+
+  <!-- REQUIRED MARKS IN THEORY -->
+  <section id="requiredPage" class="hidden">
+    <button class="back-home" onclick="goHome()">← HOME</button>
+    <div class="header">
+      <div class="cap">🎯</div>
+      <h1>Required Marks<br><span>In Theory</span></h1>
+      <p>Enter your internal mark to find required external mark</p>
+    </div>
+    <div class="field">
+      <div class="field-top">
+        <div class="field-icon">📘</div>
+        <div class="field-info">
+          <h3>Internal Mark</h3>
+          <p>(Out of 40)</p>
+        </div>
+      </div>
+      <input class="external-input" id="requiredInternalInput"
+        type="number" min="0" max="40" step="0.01"
+        placeholder="0 - 40" inputmode="decimal">
+    </div>
+    <button class="calculate" onclick="calculateRequired()">▦ Calculate Required Marks <span>›</span></button>
+    <div class="message" id="requiredMessage"></div>
+    <div class="result" id="requiredResult">
+      <small>🎯 REQUIRED THEORY MARK</small>
+      <h2 id="requiredOutput">0.00</h2>
+      <p>OUT OF 100</p>
+    </div>
     <div class="footer"><span>🏆</span>Aim Higher... Score Better...</div>
   </section>
 </div>
@@ -130,7 +162,7 @@ body{min-height:100vh;background:radial-gradient(ellipse at top left,#29105d,tra
 <script>
 // Firebase Web App configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyCNyC2QV9Vivw4AIwgpfbnzEtITAPt065E",
+  apiKey: "AIzaSyCNiC2QV9Vivw4AIwgpfbnzEtITAPt065E",
   authDomain: "bvmine.firebaseapp.com",
   databaseURL: "https://bvmine-default-rtdb.firebaseio.com",
   projectId: "bvmine",
@@ -196,12 +228,13 @@ document.addEventListener("DOMContentLoaded", () => {
 setTimeout(showCalculatorApp, 5000);
 
 function showPage(page) {
-  ["home","internalPage","externalPage"].forEach(id =>
+  ["home","internalPage","externalPage","requiredPage"].forEach(id =>
     document.getElementById(id).classList.toggle("hidden", id !== page)
   );
 }
 function openInternal(){navigateToPage("internalPage");}
 function openExternal(){navigateToPage("externalPage");}
+function openRequired(){navigateToPage("requiredPage");}
 function goHome(){
   appPageHistory = [];
   showPage("home");
@@ -332,13 +365,50 @@ function calculateExternal(){
   message.textContent="";
   result.scrollIntoView({behavior:"smooth",block:"center"});
 }
+
+// Required Marks in Theory
+function calculateRequired(){
+  const input = document.getElementById("requiredInternalInput");
+  const message = document.getElementById("requiredMessage");
+  const result = document.getElementById("requiredResult");
+
+  const given = input.value.trim();
+
+  if(given === ""){
+    message.textContent = "Please enter your internal mark.";
+    result.style.display = "none";
+    return;
+  }
+
+  const internal = Number(given);
+
+  if(!Number.isFinite(internal) || internal < 0 || internal > 40){
+    message.textContent = "Enter internal mark between 0 and 40.";
+    result.style.display = "none";
+    return;
+  }
+
+  const required = ((50 - internal) / 60) * 100;
+
+  document.getElementById("requiredOutput").textContent =
+    required.toFixed(2);
+
+  result.style.display = "block";
+  message.textContent = "";
+  result.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+document.getElementById("requiredInternalInput").addEventListener("input",()=>{
+  document.getElementById("requiredResult").style.display = "none";
+  document.getElementById("requiredMessage").textContent = "";
+});
+
 document.getElementById("externalInput").addEventListener("input",()=>{
   document.getElementById("externalResult").style.display="none";
   document.getElementById("externalMessage").textContent="";
 });
 updateUI();
 
-  
 
 // App page navigation history for Android Back button.
 let appPageHistory = [];
@@ -350,7 +420,7 @@ function notifyAndroidBackState() {
 }
 
 function navigateToPage(page) {
-  const currentPage = ["home", "internalPage", "externalPage"]
+  const currentPage = ["home", "internalPage", "externalPage", "requiredPage"]
     .find(id => !document.getElementById(id).classList.contains("hidden"));
 
   if (currentPage && currentPage !== page) {
