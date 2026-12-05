@@ -308,6 +308,100 @@ document.getElementById("externalInput").addEventListener("input",()=>{
   document.getElementById("externalMessage").textContent="";
 });
 updateUI();
+
+  
+package com.barani.imc
+
+import android.annotation.SuppressLint
+import android.os.Bundle
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var webView: WebView
+
+    private val calculatorUrl =
+        "https://barani001.github.io/Internalmark/"
+
+    private var pageCanGoBack = false
+
+    inner class WebAppInterface {
+
+        @JavascriptInterface
+        fun updateBackState(canGoBack: Boolean) {
+            runOnUiThread {
+                pageCanGoBack = canGoBack
+            }
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        WindowCompat.setDecorFitsSystemWindows(window, true)
+
+        WindowInsetsControllerCompat(
+            window,
+            window.decorView
+        ).show(WindowInsetsCompat.Type.systemBars())
+
+        webView = WebView(this)
+        setContentView(webView)
+
+        webView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            loadsImagesAutomatically = true
+            allowFileAccess = false
+            allowContentAccess = false
+        }
+
+        webView.addJavascriptInterface(
+            WebAppInterface(),
+            "AndroidApp"
+        )
+
+        webView.webViewClient = WebViewClient()
+        webView.webChromeClient = WebChromeClient()
+
+        webView.loadUrl(calculatorUrl)
+
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+
+                override fun handleOnBackPressed() {
+
+                    if (webView.canGoBack()) {
+                        webView.goBack()
+                    } else if (pageCanGoBack) {
+                        webView.evaluateJavascript(
+                            "window.dispatchEvent(new Event('androidback'));",
+                            null
+                        )
+                    } else {
+                        finish()
+                    }
+                }
+            }
+        )
+    }
+
+    override fun onDestroy() {
+        webView.stopLoading()
+        webView.destroy()
+        super.onDestroy()
+    }
+}
 </script>
 </body>
 </html>
