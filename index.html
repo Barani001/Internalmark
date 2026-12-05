@@ -275,6 +275,12 @@ document.addEventListener("keydown", function(event){
 });
 
 async function calculateInternal(){
+  const consent=document.getElementById("dataConsent");
+  if(!consent.checked){
+    showInternalMessage("Please tick the checkbox before calculating.");
+    document.getElementById("internalResult").style.display="none";
+    return;
+  }
   if(marks.some(m=>m.trim()==="")){showInternalMessage("Please enter all four marks!");return;}
   const n=marks.map(Number);
   if(n.some(m=>!Number.isFinite(m)||m<0||m>100)){showInternalMessage("Enter valid marks between 0 and 100");return;}
