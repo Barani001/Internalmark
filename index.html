@@ -165,24 +165,48 @@ function ensureAnonymousUser() {
 }
 
 // Loading screen: let browser render app, then dismiss splash.
-window.addEventListener("load", () => {
-  setTimeout(() => {
-    document.getElementById("loader").style.opacity = "0";
+let appShown = false;
+
+function showCalculatorApp() {
+  if (appShown) return;
+  appShown = true;
+
+  const loader = document.getElementById("loader");
+  const app = document.getElementById("app");
+
+  if (loader) {
+    loader.style.opacity = "0";
     setTimeout(() => {
-      document.getElementById("loader").style.display = "none";
-      document.getElementById("app").classList.remove("hidden");
+      loader.style.display = "none";
     }, 350);
-  }, 650);
+  }
+
+  if (app) {
+    app.classList.remove("hidden");
+  }
+
+  notifyAndroidBackState();
+}
+
+// Show the calculator after the document is ready.
+// The fallback prevents an external Firebase script delay from trapping the loader.
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(showCalculatorApp, 200);
 });
+setTimeout(showCalculatorApp, 5000);
 
 function showPage(page) {
   ["home","internalPage","externalPage"].forEach(id =>
     document.getElementById(id).classList.toggle("hidden", id !== page)
   );
 }
-function openInternal(){showPage("internalPage");}
-function openExternal(){showPage("externalPage");}
-function goHome(){showPage("home");}
+function openInternal(){navigateToPage("internalPage");}
+function openExternal(){navigateToPage("externalPage");}
+function goHome(){
+  appPageHistory = [];
+  showPage("home");
+  notifyAndroidBackState();
+}
 
 let marks = ["","","",""], current = 0;
 function selectField(index){current=index;updateUI();hideInternalResult();clearInternalMessage();}
@@ -310,98 +334,38 @@ document.getElementById("externalInput").addEventListener("input",()=>{
 updateUI();
 
   
-package com.barani.imc
 
-import android.annotation.SuppressLint
-import android.os.Bundle
-import android.webkit.JavascriptInterface
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
+// App page navigation history for Android Back button.
+let appPageHistory = [];
 
-class MainActivity : AppCompatActivity() {
-
-    private lateinit var webView: WebView
-
-    private val calculatorUrl =
-        "https://barani001.github.io/Internalmark/"
-
-    private var pageCanGoBack = false
-
-    inner class WebAppInterface {
-
-        @JavascriptInterface
-        fun updateBackState(canGoBack: Boolean) {
-            runOnUiThread {
-                pageCanGoBack = canGoBack
-            }
-        }
-    }
-
-    @SuppressLint("SetJavaScriptEnabled")
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        WindowCompat.setDecorFitsSystemWindows(window, true)
-
-        WindowInsetsControllerCompat(
-            window,
-            window.decorView
-        ).show(WindowInsetsCompat.Type.systemBars())
-
-        webView = WebView(this)
-        setContentView(webView)
-
-        webView.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            loadsImagesAutomatically = true
-            allowFileAccess = false
-            allowContentAccess = false
-        }
-
-        webView.addJavascriptInterface(
-            WebAppInterface(),
-            "AndroidApp"
-        )
-
-        webView.webViewClient = WebViewClient()
-        webView.webChromeClient = WebChromeClient()
-
-        webView.loadUrl(calculatorUrl)
-
-        onBackPressedDispatcher.addCallback(
-            this,
-            object : OnBackPressedCallback(true) {
-
-                override fun handleOnBackPressed() {
-
-                    if (webView.canGoBack()) {
-                        webView.goBack()
-                    } else if (pageCanGoBack) {
-                        webView.evaluateJavascript(
-                            "window.dispatchEvent(new Event('androidback'));",
-                            null
-                        )
-                    } else {
-                        finish()
-                    }
-                }
-            }
-        )
-    }
-
-    override fun onDestroy() {
-        webView.stopLoading()
-        webView.destroy()
-        super.onDestroy()
-    }
+function notifyAndroidBackState() {
+  if (window.AndroidApp && typeof window.AndroidApp.updateBackState === "function") {
+    window.AndroidApp.updateBackState(appPageHistory.length > 0);
+  }
 }
+
+function navigateToPage(page) {
+  const currentPage = ["home", "internalPage", "externalPage"]
+    .find(id => !document.getElementById(id).classList.contains("hidden"));
+
+  if (currentPage && currentPage !== page) {
+    appPageHistory.push(currentPage);
+  }
+
+  showPage(page);
+  notifyAndroidBackState();
+}
+
+window.addEventListener("androidback", function () {
+  if (appPageHistory.length > 0) {
+    const previousPage = appPageHistory.pop();
+    showPage(previousPage);
+    notifyAndroidBackState();
+  }
+});
+
+// Tell Android whether the website has an in-app page to return to.
+document.addEventListener("DOMContentLoaded", notifyAndroidBackState);
 </script>
 </body>
 </html>
