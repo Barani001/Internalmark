@@ -5,9 +5,9 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "YOUR_PACKAGE_NAME",
+      "package_name": "io.github.barani001.twa",
       "sha256_cert_fingerprints": [
-        "YOUR_SHA256_FINGERPRINT"
+        "08:74:FE:7C:B4:42:BA:87:2E:28:48:37:B5:1C:56:10:BC:F3:BC:A4:D4:C8:1F:2A:23:75:D5:9D:CC:4B:1E:7E"
       ]
     }
   }
